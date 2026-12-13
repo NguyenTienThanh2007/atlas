@@ -811,3 +811,56 @@ hosting-dependent capabilities:
 requires owner approval for the Stage 1 merge, a recorded human review and green CI.
 D5, D9, D10, D12 and D13 remain separate open decisions or dependencies. No code or
 infrastructure change is included in this approval record.
+
+## 8. SEC-01A D4 Stage 1 / Stage 2 boundary: Option A (owner reaffirmed 2026-12-13)
+
+**Approved by:** Tiến Thành, project owner. **Date recorded:** 2026-12-13.
+
+The owner first chose Option A in the working session that produced the Stage 1
+pre-implementation audit. The date of that choice is not documented elsewhere, so this entry
+records the owner's reaffirmation on 2026-12-13.
+
+**Why it was needed.** D4 (§7) requires protected writes through `SECURITY DEFINER` entry
+procedures, and a guard that allows a status change only for `current_user = 'atlas_owner'`.
+The implementation plan, however, placed every procedure in Stage 2. So D4 and D3 together did
+not settle what Stage 1 contains. If Stage 1 changed the guard without procedures, recording a
+review would fail.
+
+**Decision: Option A.** Non-identity-dependent `SECURITY DEFINER` entry procedures belong in
+Stage 1:
+
+- per-record import procedures for `data_sources`, `companies`, `securities`, `evidence`,
+  `financial_statements` and `financial_metrics`, called by the existing Python importer, which
+  keeps its validation, savepoints and issue reporting (D4);
+- the procedure that opens and closes an `ingestion_runs` record;
+- the review-recording procedure. It keeps today's transition matrix and `from_status` check,
+  and **adds** the stamping of `last_verified_at` inside the procedure. Until Stage 1 is
+  implemented, Python still sets that value (`backend/app/ingestion/review.py`);
+- the classification-recording procedure, which keeps today's checks.
+
+**Boundary with Stage 2.**
+
+- These procedures authenticate no one and attribute nothing to a person.
+- **Typed `curator`/`reviewer` names.** Today's typed text passes through unchanged, as legacy,
+  unverified descriptive text.
+  - The existing CHECK constraints stay unchanged (EX-2). They reject some input values:
+    identical curator and reviewer names, and reserved system names such as `system` or
+    `claude`.
+  - These constraints are **input validation, not authorisation**. Passing them grants no
+    privilege, authenticates no one, and doesn't show that two different people did the review.
+- **What the names are not.**
+  - They are not evidence of an independent review, and they can't be used to claim two-person
+    verification (D3).
+  - They must not be presented as verified human provenance.
+- **Stage 1 `verified` status.** In Stage 1, a `verified` status rests on these typed labels and
+  the existing review workflow, not on authenticated identity. Data about real companies must not
+  rely on this workflow until the Stage 2 identity controls are implemented and verified
+  ([SEC_01A_IMPLEMENTATION_PLAN.md](SEC_01A_IMPLEMENTATION_PLAN.md) §7).
+- Stage 2 introduces authenticated human identity under the approved design (D2, SEC-10). That covers principals, `created_by`,
+  the actor taken from `session_user`, reviewer ≠ curator by identity, classification
+  request/approve, and the audit log.
+
+**Not changed:** D1, D2, D3, D4, D6, D7, D8 and D11.
+
+**Effect:** this records the boundary only. It does not authorise Stage 1 implementation. G-1
+(owner approval for merge, a recorded human review, green CI) still applies.

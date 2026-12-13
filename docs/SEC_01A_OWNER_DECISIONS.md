@@ -180,6 +180,17 @@ starts, or before G2 real-pilot data is loaded.
   2. per-record import procedures rather than one bundle procedure;
   3. invoker triggers with the `current_user` guard.
 - **Blocks:** Stage 1 (function hardening, guard) and Stage 2 (procedures).
+- **Update 2026-12-13 (Option A, [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md) §8):**
+  - The non-identity-dependent entry procedures belong in **Stage 1**: per-record import,
+    opening and closing ingestion runs, review recording (with `last_verified_at` stamping) and
+    classification recording.
+  - Typed curator/reviewer text passes through as legacy, unverified descriptive text.
+    - The existing CHECK constraints are unchanged (EX-2). They still reject identical names and
+      reserved system names.
+    - These checks are input validation, not authorisation. Passing them grants no privilege,
+      authenticates no one, and doesn't show that two different people reviewed anything.
+  - In Stage 2 these procedures move to authenticated identity (`session_user`, principals). The
+    rule "refuse callers that aren't principals" applies from Stage 2, when principals exist.
 
 ### D5: the privileged-operator threat and tamper detection
 
@@ -249,6 +260,11 @@ starts, or before G2 real-pilot data is loaded.
 - **Dependencies:** D1.
 - **Operational note:** branch-protection policy is approved, but the GitHub settings
   change is still pending; it must be applied in repository settings.
+- **Update 2026-12-13 (read-only GitHub API check):** `main` is now protected.
+  - VERIFIED: 1 required approving review; stale approvals dismissed; administrators included;
+    force-push and deletion blocked; conversation resolution required; no rulesets.
+  - Required status checks are **not configured** yet.
+  - The date the protection was enabled is UNVERIFIED.
 - **Blocks:** Stage 1 for SEC-03 and D1; otherwise it fixes the scope of Stages 1–4.
 
 ### D8: database credentials, TLS and authentication policy
@@ -374,10 +390,10 @@ starts, or before G2 real-pilot data is loaded.
 | D1 Role model | Stage 1 | — |
 | D2 Personal logins | Stage 2 | D1, D8 |
 | D3 Local dev and CLI authentication | Stages 1, 2 | D1, D2, D8 |
-| D4 Definer procedures and import | Stages 1, 2 | D1 |
+| D4 Definer procedures and import | Stages 1, 2 (Option A, 2026-12-13: non-identity-dependent procedures in Stage 1) | D1 |
 | D5 Privileged operator | G2 (`pg_hba` in Stage 1) | D10, D13 |
 | D6 No remote access before Q-7 | Stage 3 (G2 if the reviewer is remote) | Q-7, D8 |
-| D7 Staged scope | Stage 1 (SEC-03 API change); SEC-07 GitHub setting approved, operational action pending | D1 |
+| D7 Staged scope | Stage 1 (SEC-03 API change); SEC-07 GitHub setting approved; protection verified on 2026-12-13, required status checks not configured | D1 |
 | D8 Credentials, TLS, authentication | Stages 2, 3 | Q-7 |
 | D9 Retention and revocation | Stage 2 | D2 |
 | D10 Backup and recovery | G2 | D5, Q-7 |
@@ -398,3 +414,13 @@ D7 and D11 are approved by the owner on 2026-11-26, as recorded in
 by itself; D1–D4, D6 and D8 remain outstanding.
 
 **OWNER DECISIONS REQUIRED — STAGE 1 NOT AUTHORIZED.**
+
+**Status update (2026-12-13).** The paragraphs above in this section date from before
+[PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md) §7 was recorded, and are kept as history.
+
+- **Approved:** D1–D4, D6–D8 and D11 (§§5–7). G-0 is satisfied.
+- **Option A** (the D4 Stage 1/Stage 2 boundary) was reaffirmed by the owner and recorded in §8
+  on 2026-12-13.
+- **Still open:** D5, D9, D10, D12 and D13.
+- **Stage 1 implementation is not authorised by this document.** It needs separate explicit
+  owner approval, and its merge needs G-1.
