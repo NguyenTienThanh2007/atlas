@@ -35,3 +35,15 @@ a role with the grants that recording a review needs set evidence to `verified` 
 (trigger depth 2, probe P5), and a curator role stored a classification citing another company's
 evidence by shadowing `evidence` with a temporary table (P6e). The proposed fix is in the
 architecture document §3 and §4. No status in the table above changes; nothing was implemented.
+
+**Update 2026-12-13 (SEC-07, read-only GitHub API check):** `main` is now protected.
+
+- VERIFIED: 1 required approving review; stale approvals dismissed; administrators included;
+  force-push and deletion blocked; conversation resolution required.
+- **Required status checks are not configured**, although the fix above names "three checks".
+- No ruleset exists.
+- The date the protection was enabled is UNVERIFIED.
+- SEC-07 stays OPEN until the required checks are configured and a human review is recorded on
+  each PR (AU-6).
+- Separately, SEC-01A Option A (the D4 Stage 1/Stage 2 boundary) is recorded in
+  [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md) §8.

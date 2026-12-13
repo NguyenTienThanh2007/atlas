@@ -143,7 +143,10 @@ unqualified table names, including the sample/real isolation functions and `atla
 Only P6e was run.
 
 **Conclusion:** the security-critical functions must be `SECURITY DEFINER`, owned by a role nobody
-logs in as, with a pinned `search_path` and schema-qualified names. Runtime roles must hold **no**
+logs in as, with a pinned `search_path` and schema-qualified names. (Refined by C-5 and D4: only
+the entry procedures are `SECURITY DEFINER`, and trigger functions stay `SECURITY INVOKER` with a
+pinned `search_path`, see §3.2. Per Option A, [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md) §8,
+the non-identity-dependent entry procedures are Stage 1 work.) Runtime roles must hold **no**
 `UPDATE`, `DELETE` or `TRUNCATE` on protected tables, and no `TEMP`. Writes go only through
 procedures.
 
@@ -497,7 +500,7 @@ staging. In short:
 
 | Finding | Before real-data pilot | Before remote pilot | Notes |
 | --- | --- | --- | --- |
-| SEC-03 `file://` paths | **Yes**: the `api.evidence` view drops non-http(s) URLs, and the importer refuses `file://` for real evidence | Yes | Comes with Stage 1 (the views) |
+| SEC-03 `file://` paths | **Yes**: the `api.evidence` view drops non-http(s) URLs, and the importer refuses `file://` for real evidence | Yes | Comes with Stage 1 (the views). Note 2026-12-13: the importer-refusal part of this proposal is **superseded** and is not in the approved Stage 1 scope; no importer restriction is added. D7 approved only the view behaviour: non-HTTP(S) `source_url` is returned as `null`, and HTTP(S) source URLs stay available |
 | SEC-04 website link | Defence in depth | Recommended | One-line frontend fix |
 | SEC-05 headers | Defence in depth | Recommended (framing, nosniff) | |
 | SEC-06 pinning | Defence in depth | Recommended | |

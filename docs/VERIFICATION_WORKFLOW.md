@@ -81,13 +81,16 @@ new evidence.
 | --- | --- |
 | `evidence_id` | The evidence reviewed |
 | `from_status`, `decision` | The state seen and the state chosen |
-| `curator`, `reviewer` | Two different people |
+| `curator`, `reviewer` | Two different people. Clarification 2026-12-13: intended to be two different people; the database checks only that the two names differ (SEC-10). This does not establish that two distinct humans performed the review |
 | `checked_against` | Document and page(s) checked |
 | `notes` | Optional reasoning |
 | `reviewed_at` | Set by the database |
 
-When a review verifies a company's or security's evidence, the database sets that record's
-`last_verified_at` to the review time.
+When a review verifies a company's or security's evidence, that record's `last_verified_at` is
+set to the review time. Correction (2026-12-13): the application does this, not the database.
+`_stamp_last_verified` in `backend/app/ingestion/review.py` runs after the review row is
+inserted, and no trigger guards the column. Moving the stamp into a database procedure is
+planned SEC-01A Stage 1 work (Option A), not current behaviour.
 
 ## 5. Recording a review (local only)
 
